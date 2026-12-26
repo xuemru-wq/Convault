@@ -34,6 +34,7 @@ import UserAvatar, { prepareAvatarUploadBlob } from "./UserAvatar";
 import AppearanceSettings from "../characters/AppearanceSettings";
 import BreakableName from "./BreakableName";
 import LocalCacheManager from "./LocalCacheManager";
+import LoginSessions from "./LoginSessions";
 import "./account-usage.css";
 import { desktopNotifyEnabled, notificationsSupported, toggleDesktopNotify } from "../events";
 
@@ -2080,6 +2081,7 @@ function Account({ onAvatarChange }: { onAvatarChange?: (url: string | null) => 
   const [cur, setCur] = useState("");
   const [next, setNext] = useState("");
   const [msg, setMsg] = useState("");
+  const [sessionsVersion, setSessionsVersion] = useState(0); // a new password ends the other sessions
   const workspace = useSettingsRead<AccountUsage>("/api/account/usage");
   const usage = workspace.data;
   const [avatarUrl, setAvatarUrl] = useState<string | null | undefined>(undefined);
@@ -2170,7 +2172,8 @@ function Account({ onAvatarChange }: { onAvatarChange?: (url: string | null) => 
     try {
       await api("POST", "/api/auth/password", { current_password: cur, new_password: next });
       setHasPwOverride(true);
-      setMsg(effectiveHasPw ? tr("密码已更新") : tr("登录密码已设置"));
+      setMsg(effectiveHasPw ? tr("密码已更新，其他设备已退出登录") : tr("登录密码已设置"));
+      setSessionsVersion((v) => v + 1);
       setCur("");
       setNext("");
     } catch (err) {
@@ -2335,6 +2338,8 @@ function Account({ onAvatarChange }: { onAvatarChange?: (url: string | null) => 
           </div>
         </>
       )}
+
+      <LoginSessions key={sessionsVersion} />
 
       <div className="settings-group-title">{tr("安全与密码")}</div>
       <form onSubmit={submit} className="settings-group padded">
