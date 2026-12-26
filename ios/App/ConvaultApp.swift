@@ -234,7 +234,7 @@ struct WorkspaceView: View {
                                               inbox: { inbox = true }, switchServer: { reset = true },
                                               bottomInset: frame.safeAreaInsets.bottom, page: $phonePage)
                                 }
-                                .transition(reduceMotion ? .identity : .opacity.combined(with: .offset(y: 24)))
+                                .transition(reduceMotion ? AnyTransition.identity : AnyTransition.opacity.combined(with: .offset(y: 24)))
                             }
                         }
                         .animation(reduceMotion ? nil : .spring(response: 0.36, dampingFraction: 0.86), value: dockVisible)

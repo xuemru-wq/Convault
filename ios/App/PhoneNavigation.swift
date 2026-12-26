@@ -1003,7 +1003,7 @@ struct PhoneDock: View {
         ZStack(alignment: .bottom) {
             if let page {
                 pageBody(page).id(page)
-                    .transition(still ? .identity : .opacity.combined(with: .offset(y: 10)))
+                    .transition(still ? AnyTransition.identity : AnyTransition.opacity.combined(with: .offset(y: 10)))
             } else { Color.clear.allowsHitTesting(false) }
             bar.zIndex(1)
         }
