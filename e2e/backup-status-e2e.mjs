@@ -59,15 +59,16 @@ for (const [engine, width, scheme] of [[chromium, 1280, 'light'], [webkit, 390, 
 
     // A failed change goes back to the stored value; a saved one also clears the sidebar line.
     const remind = card.getByRole('combobox');
+    const selected = value => remind.and(page.locator(`:has(option[value="${value}"]:checked)`)).waitFor();
     fail = true;
     await remind.selectOption('30');
     await page.getByText('Unavailable').first().waitFor();
-    assert.equal(await remind.inputValue(), '7');
+    await selected('7');
     fail = false;
     await remind.selectOption('0');
     await card.getByText('该备份了').waitFor({ state: 'detached' });
     if (!phone) await page.locator('.sidebar-foot').getByText('上次备份').waitFor({ state: 'detached' });
-    assert.equal(await remind.inputValue(), '0');
+    await selected('0');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 
     backup = { last_at: null, bytes: null, reminder_days: 7, overdue: false };

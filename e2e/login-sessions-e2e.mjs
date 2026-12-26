@@ -69,7 +69,7 @@ for (const [engine, width, scheme] of [[chromium, 1280, 'light'], [webkit, 390, 
     await button('退出 Edge · Windows').click();
     await page.getByText('Unavailable').first().waitFor();
     assert.equal(await rows.count(), 5);
-    assert.ok(await button('退出 Edge · Windows').isEnabled());
+    await button('退出 Edge · Windows').click({ trial: true }); // waits until it can be pressed again
     fail = false;
 
     // All others: asked once, in place. Escape goes back without a request.
@@ -80,7 +80,7 @@ for (const [engine, width, scheme] of [[chromium, 1280, 'light'], [webkit, 390, 
     await page.keyboard.press('Escape');
     await button('退出其他所有设备').waitFor();
     assert.equal(calls.length, before);
-    assert.equal(await page.evaluate(() => document.activeElement.textContent), '退出其他所有设备');
+    await page.waitForFunction(() => document.activeElement.textContent === '退出其他所有设备');
     await button('退出其他所有设备').click();
     await button('全部退出').click();
     await settle(1);
