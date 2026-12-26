@@ -106,7 +106,8 @@ async function still(page) {
   await chatReady(page);
   await drag(page, 'begin');
   await drag(page, 'move', 90);
-  assert.ok(Math.abs((await boxes(page)).main.x - 90) < 1, 'direct manipulation should remain');
+  const x = (await boxes(page)).main.x;
+  assert.ok(Math.abs(x - 90) < 1, 'direct manipulation should remain: ' + x);
   await drag(page, 'commit', 120, 0);
   await listReady(page);
   assert.equal((await boxes(page)).hash, '#/');
