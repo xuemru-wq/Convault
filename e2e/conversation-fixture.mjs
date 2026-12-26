@@ -60,6 +60,7 @@ const responses = {
   '/api/spaces': {items: []},
   '/api/auth/providers': { google: false },
   '/api/auth/me': me,
+  '/api/ops/backup': { last_at: null, bytes: null, reminder_days: 7, overdue: false },
   '/api/auth/sessions': { items: [] },
   '/api/config': { max_message_chars: 50000, max_attachments_per_message: 32 },
   '/api/work-items/continue': { sections: [], attention: 0 },

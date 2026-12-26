@@ -33,6 +33,7 @@ import GoogleAuthButton, { useGoogleAuthNotice } from "./GoogleAuthButton";
 import UserAvatar, { prepareAvatarUploadBlob } from "./UserAvatar";
 import AppearanceSettings from "../characters/AppearanceSettings";
 import BreakableName from "./BreakableName";
+import BackupStatus from "./BackupStatus";
 import LocalCacheManager from "./LocalCacheManager";
 import LoginSessions from "./LoginSessions";
 import "./account-usage.css";
@@ -1908,6 +1909,7 @@ function Status({ config }: { config: AppConfig | null }) {
       {data && (
         <>
           <WorkerHealth workers={data.workers} observed={data.observed} />
+          {data.backup && <BackupStatus backup={data.backup} />}
           <h4 className="settings-group-title">{tr("运行概况")}</h4>
           <div className="system-metrics">
             {data.users && <div>
