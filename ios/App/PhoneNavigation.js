@@ -87,8 +87,16 @@
     if (!duration || !animated(current.layout)) return done();
     current.animations = [current.main, current.sidebar].map((el, i) =>
       el.animate([{translate:from[i]}, {translate:el.style.translate}], {duration, easing:glide}));
-    // Timers still finish the navigation if WebKit suspends the animation.
-    current.timer = setTimeout(() => { if (motion === current) done(); }, duration);
+    const finish = () => {
+      if (motion !== current || current.settled) return;
+      current.settled = true;
+      clearTimeout(current.timer);
+      done();
+    };
+    current.settled = false;
+    current.animations[0].onfinish = finish;
+    // Still finish the navigation if WebKit suspends the animation.
+    current.timer = setTimeout(finish, duration + 300);
   }
   function canReturn() {
     return nativeBar && !disposed && chatLink?.isConnected && chatRoute === location.hash && !chatCovered() &&
@@ -126,14 +134,23 @@
       wait();
     });
   }
-  // Show the conversation arriving from the right. React mounts it after the hash changes.
+  // Show the conversation arriving from the right. Mounting a long chat can take
+  // longer than the whole transition, so it only sets off once it has been painted.
   function pushChat(c) {
     if (!nativeBar || !animated(c.layout) || !startMotion('push', c)) return;
     const current = motion;
-    current.main.addEventListener('animationend', event => {
-      if (event.target === current.main && motion === current) endMotion();
-    });
-    current.timer = setTimeout(() => { if (motion === current) endMotion(); }, 900);
+    place(current.width);
+    let tries = 0;
+    const wait = () => {
+      if (motion !== current) return;
+      if (current.layout.isConnected && current.layout.dataset.phoneMain === 'detail') {
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          if (motion === current) settle(0, 380, endMotion);
+        }));
+      } else if (++tries < 40) current.timer = setTimeout(wait, 16);
+      else endMotion();
+    };
+    wait();
   }
   function returnTap(event) {
     if (returning || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

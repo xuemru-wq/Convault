@@ -115,10 +115,10 @@
 [data-cv-slide="left"] .cv-swipe-hint { left: calc(100% + 6px); }
 [data-cv-slide="right"] .cv-swipe-hint { right: calc(100% + 6px); }
 
-/* While a chat arrives or is dragged away, the real list stays below it. */
 /* The page's reduced-motion rule gives every element a 0.01ms transition.
    WebKit would show each dragged position one frame late. */
 html[data-cv-nav] .layout > :is(.main, .sidebar) { transition: none !important; }
+/* While a chat arrives or is dragged away, the real list stays below it. */
 html[data-cv-nav] .layout.has-main { overflow: hidden; pointer-events: none; }
 html[data-cv-nav] .layout.has-main > .sidebar:not([data-keep-filtered-list]) {
   display: flex;
@@ -132,11 +132,6 @@ html[data-cv-nav] .layout.has-main > .main {
   will-change: translate;
 }
 @media (prefers-reduced-motion: no-preference) {
-  html[data-cv-nav="push"] .layout.has-main > .main { animation: cv-page-in 380ms cubic-bezier(.22,1,.36,1) both; }
-  html[data-cv-nav="push"] .layout.has-main > .sidebar { animation: cv-list-out 380ms cubic-bezier(.22,1,.36,1) both; }
-  @keyframes cv-page-in { from { translate: 100% 0; } to { translate: 0 0; } }
-  @keyframes cv-list-out { from { translate: 0 0; } to { translate: -22% 0; } }
-
   /* Cards rise from the edge they are pulled back to. */
   html[data-cv-ui="1"] .layout[data-motion="full"] .side-panel[data-pull-close],
   html[data-cv-ui="1"]:has(.layout[data-motion="full"]) .menu-sheet:not([data-cv-popup]) > :is(.menu, .menu-cancel) {
